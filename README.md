@@ -1,60 +1,62 @@
-# 台鐵脈動 TRA Pulse
+# TRA Pulse
 
-台灣鐵路時刻表視覺化靜態網站。以預先抓取的 TDX 時刻表 JSON 為資料來源，前端衍生統計數據，呈現全台 244 座車站的停靠頻率、時段分佈與路線結構。
+**See how often trains stop at each station of Taiwan Railway.**
 
-## 技術棧
+The app counts scheduled trains at about 240 stations and shows the result on maps and charts. Taiwan Railway (TRA) is the island's main conventional rail network. The interface is mostly in Chinese.
 
-- React 19 + TypeScript + Vite
-- Mapbox GL JS v3（暗色底圖）
-- React Router v7
-- Inline styles（無 CSS 框架）
+**English** · [繁體中文](README.zh-TW.md) · [Report a problem](https://github.com/ianlkl11234s/mini-tw-tra-atlas/issues)
 
-## 啟動
+This is a small experiment, and it has no public website. To watch trains move on a map, try [Mini Taiwan Pulse](https://mini-taiwan-pulse.itsmigu.com/?lang=en).
+
+## What you can do
+
+- **Compare stations**: see train counts for eight line sections next to a map of Taiwan.
+- **Make a poster**: view a wide frequency chart, and download it as PNG or SVG.
+- **Explore a line**: highlight it on the map and zoom in to its stations.
+- **Open a station**: see trains by hour and by type, and filter the timetable by direction.
+
+## Before you use it
+
+- **These are scheduled times, not live times.** Delays and cancellations are not shown.
+- **The timetable is a fixed copy.** It was generated on 31 January 2026 and does not update.
+- **The "live" tab is turned off.** It was planned but not built.
+
+Check [Taiwan Railway](https://www.railway.gov.tw/) before you travel.
+
+## Where the data comes from
+
+| Data | Source |
+|---|---|
+| Stations and timetable | TDX, the transport data service of Taiwan's Ministry of Transportation and Communications |
+| Track lines | Files in `public/data/tra/tracks_golden/` |
+| Base map | Mapbox |
+
+## How it works
+
+- **Count in the browser, no server**: the app loads one timetable file, [groups trains by station](src/utils/scheduleUtils.ts), and [counts them by hour, type and direction](src/hooks/useStationStats.ts).
+- **Guess direction from station numbers**: the app [compares the number of this station with the next or previous stop](src/utils/scheduleUtils.ts), with one rule for western lines and another for eastern lines. It is a simple rule and may be wrong in places.
+- **Stations that sit on the tracks**: the repository holds [station points moved onto the track lines](public/data/tra/stations_snapped.geojson), most tagged with a line ID. The map [uses that ID to show one line's stations](src/map/stationLayer.ts).
+- **A poster drawn in code**: the chart is SVG (a drawing that stays sharp at any size) that you can drag and zoom. The browser also [turns it into a PNG at twice the size](src/components/PosterSVG.tsx).
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22.12 or later. The railway data is in the repository. For the maps, you also need a free [Mapbox](https://account.mapbox.com/) access token (a key for loading the map). **Without a token, the map areas stay blank.** The poster and the station numbers still work.
 
 ```bash
-npm install
-# 在 .env 填入 Mapbox token
-echo "VITE_MAPBOX_TOKEN=your_token_here" > .env
+git clone --depth 1 https://github.com/ianlkl11234s/mini-tw-tra-atlas.git
+cd mini-tw-tra-atlas
+npm ci
 npm run dev
 ```
 
-## 頁面
+Before `npm run dev`, create a file named `.env` with this line: `VITE_MAPBOX_TOKEN=your_token`. Then open the address shown in the terminal.
 
-| 路徑 | 畫面 | 說明 |
-|------|------|------|
-| `/` | 總覽首頁 | 左側 8 段路線頻率清單 + 右側 Mapbox 全台地圖 |
-| `/poster` | 頻率海報 | 3600×1600 全景 SVG，西部+海線+東部，可下載 PNG/SVG |
-| `/route-map` | 路線地圖 | 8 條路線選擇 + 地圖高亮篩選 + 統計面板 |
-| `/route-map/:routeId/station/:stationId` | 站點放大 | flyTo 到站 + 右側詳情面板 |
-| `/station/:stationId` | 站點詳情 | 統計卡片 + 24hr 直方圖 + 時刻表（方向篩選） |
+Built with React, TypeScript, Vite and Mapbox GL JS. For pages, data files and folders, see the [technical guide](docs/TECHNICAL.md) (in Chinese).
 
-## 資料
+## License
 
-所有資料位於 `public/data/tra/`，來自 TDX 開放資料：
+This repository doesn't have a license yet. You can read the code, but please [ask first](https://github.com/ianlkl11234s/mini-tw-tra-atlas/issues) if you want to reuse it.
 
-| 檔案 | 內容 |
-|------|------|
-| `stations.geojson` | 244 座車站座標與基本資訊 |
-| `stations_snapped.geojson` | 車站對齊軌道座標 + matched_line_id |
-| `tracks_golden/*.geojson` | 38 條精修顯示軌道 |
-| `schedules_real/master_schedule.json` | 992 班定期時刻表 |
-| `schedules_real/daily/*.json` | 每日時刻表（3 日） |
+---
 
-## 專案結構
-
-```
-src/
-├── constants/       # designTokens, traInfo, traTrainTypes, routeSegments
-├── types/           # TypeScript 型別定義
-├── utils/           # 時刻解析、站名查詢、索引建立
-├── hooks/           # useStaticData, useTimetable, useStationStats, useMapbox
-├── map/             # Mapbox 軌道層 + 站點層
-├── components/      # PosterSVG, NavBar, StatCard, HourlyBarChart 等共用元件
-└── pages/           # 5 個頁面元件
-```
-
-## Phase 2 預留
-
-- `mapRef` 獨立可取用，第二階段可直接加入動態列車圖層
-- 時刻表 JSON 格式與 TraTrainEngine 相容
-- NavBar 保留「即時動態」入口（目前 disabled）
+A personal project by Migu. Say hello on [Threads](https://www.threads.com/@ianlkl1314).
