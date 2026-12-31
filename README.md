@@ -31,6 +31,13 @@ Check [Taiwan Railway](https://www.railway.gov.tw/) before you travel.
 | Track lines | Files in `public/data/tra/tracks_golden/` |
 | Base map | Mapbox |
 
+## How it works
+
+- **Count in the browser, no server**: the app loads one timetable file, [groups trains by station](src/utils/scheduleUtils.ts), and [counts them by hour, type and direction](src/hooks/useStationStats.ts).
+- **Guess direction from station numbers**: the app [compares the number of this station with the next or previous stop](src/utils/scheduleUtils.ts), with one rule for western lines and another for eastern lines. It is a simple rule and may be wrong in places.
+- **Stations that sit on the tracks**: the repository holds [station points moved onto the track lines](public/data/tra/stations_snapped.geojson), most tagged with a line ID. The map [uses that ID to show one line's stations](src/map/stationLayer.ts).
+- **A poster drawn in code**: the chart is SVG (a drawing that stays sharp at any size) that you can drag and zoom. The browser also [turns it into a PNG at twice the size](src/components/PosterSVG.tsx).
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 22.12 or later. The railway data is in the repository. For the maps, you also need a free [Mapbox](https://account.mapbox.com/) access token (a key for loading the map). **Without a token, the map areas stay blank.** The poster and the station numbers still work.

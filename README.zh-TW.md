@@ -31,6 +31,13 @@
 | 軌道線 | `public/data/tra/tracks_golden/` 裡的檔案 |
 | 底圖 | Mapbox |
 
+## 怎麼做到的
+
+- **在瀏覽器裡統計，不需要伺服器**：程式載入一份時刻表，[把班次依車站分組](src/utils/scheduleUtils.ts)，再[依時段、車種和方向計數](src/hooks/useStationStats.ts)。
+- **用車站編號推方向**：程式[比較本站和下一站或上一站的編號](src/utils/scheduleUtils.ts)，西部和東部路線各有一套規則。這是簡化的判斷，有些地方可能不準。
+- **車站點落在軌道上**：repo 裡放了[移到軌道線上的車站座標](public/data/tra/stations_snapped.geojson)，多數標有路線代號。地圖[用代號挑出某條路線的車站](src/map/stationLayer.ts)。
+- **用程式畫海報**：圖表是 SVG（放大也不會糊的向量圖），可以拖曳和縮放。瀏覽器也能[把它轉成兩倍尺寸的 PNG](src/components/PosterSVG.tsx)。
+
 ## 在自己的電腦執行
 
 你需要 [Node.js](https://nodejs.org) 22.12 以上版本。鐵路資料已經放在 repo 裡。要看地圖，還需要免費的 [Mapbox](https://account.mapbox.com/) access token（載入地圖用的金鑰）。**沒有 token，地圖區塊會是空白的**；海報和車站數字仍然可以看。
